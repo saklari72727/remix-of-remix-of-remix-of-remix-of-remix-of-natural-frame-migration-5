@@ -156,7 +156,7 @@ const NOTA: Poster[] = [
 ];
 
 const KALENDER: Poster[] = [
-  { label: "Kalender 2027", src: kalender2027, file: "ggs-kalender-2027-31x47cm.png", width: 3661, height: 5551, alt: "Kalender dinding GGS Beauty dan GGS Barber tahun 2027, ukuran cetak 31 × 47 cm: logo Beauty dan Barber di atas latar polos, tagline Grooming is Better, foto tim GGS berjaket pelampung biru saat outing di samping daftar layanan Beauty dan layanan Barber, dua belas bulan berukuran kecil empat per baris berselang warna merah muda Beauty dan hitam-emas Barber dengan hari Minggu dan hari libur nasional berwarna merah muda, daftar hari libur nasional, footer gabungan berisi @ggsbeauty.hair.co WA 0823-4277-7723 dan @hairstudio.ggs.grt WA 0813-3335-9200" },
+  { label: "Kalender 2027", src: kalender2027, file: "ggs-kalender-2027-31x47cm.png", width: 3661, height: 5551, alt: "Kalender dinding GGS Beauty dan GGS Barber tahun 2027, ukuran cetak 31 × 47 cm: logo Beauty dan Barber di atas latar polos, tagline Grooming is Better, ilustrasi tim GGS bersama owner saat family gathering di kebun teh di samping daftar layanan Beauty dan layanan Barber, dua belas bulan berukuran kecil empat per baris berselang warna merah muda Beauty dan hitam-emas Barber dengan hari Minggu dan hari libur nasional berwarna merah muda, daftar hari libur nasional, footer gabungan berisi @ggsbeauty.hair.co WA 0823-4277-7723 dan @hairstudio.ggs.grt WA 0813-3335-9200" },
 ];
 
 const GROUPS = [

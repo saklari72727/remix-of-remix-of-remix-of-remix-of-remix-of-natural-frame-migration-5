@@ -3,7 +3,7 @@ Usage: build_kalender_beauty.py BASE NAIL_SLIDE FONTS_DIR OUT [COLLAB [PHOTO]]
 BASE is the finished Beauty poster (ribbon colours), NAIL_SLIDE a finished nail slide (HD logo disc).
 With COLLAB (a finished Beauty x Barber poster) the sheet becomes the two-brand version: logos and wordmark lifted
 from it onto clean paper (no shadows), months alternating Beauty rose and Barber black-gold, two-brand footer.
-With PHOTO (the team photo, already cropped near 19:15 and enlarged with perbesar_foto.py) the photo and one services
+With PHOTO (the team picture, already at 19:15) the photo and one services
 card per brand sit above the months, which then shrink to four per row.
 Sundays and the national holidays in HOLIDAYS print in rose; holiday names are listed under the months.
 """
