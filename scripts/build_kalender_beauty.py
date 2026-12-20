@@ -37,7 +37,7 @@ MED = (1080, 2676, 181, 212)               # Book Now! medallion on the collab p
 FOOT = 470                                 # footer height: rose scallops left, gold ribbon right
 # services per brand, shown under the photos
 SERVICES = (('Layanan Beauty', 'Nail Art · Haircut & Styling · Colouring · Creambath · Hair Treatment · Keratin · Massage · Totok Wajah · MeniPedi · Waxing · Bekam · Lulur & Masker · Treatment Anak'),
-            ('Layanan Barber', 'Hair Cut · Keramas · Potong Kumis & Jenggot · Pijat Kepala · Facial · Creambath · Perming · Keratin Smoothing · Colouring · Highlight · Paket Ekonomis'))
+            ('Layanan Barber', 'Hair Cut · Keramas · Potong Kumis & Jenggot · Pijat Kepala · Facial · Creambath · Perming · Keratin Smoothing · Colouring · Highlight'))
 PHOTO_Y, PHOTO_W, PHOTO_H = 930, 1900, 1500
 # brand, Instagram, WhatsApp, pill colour, pill text colour
 BRANDS = (('Beauty', '@ggsbeauty.hair.co', 'WA  0823-4277-7723', WINE, BLUSH_T),
