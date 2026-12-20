@@ -35,7 +35,7 @@ ADDRESS = 'Jalan Cimanuk – Garut'           # printed under each brand's conta
 INK, GL, GOLD_D, BLUSH_T, SAND = (22, 23, 22), (232, 176, 70), (160, 121, 40), (255, 214, 226), (240, 224, 190)
 HDR_ROWS, HDR_SCALE, COLLAB_PAPER = (110, 500), 1.3, (250, 242, 238)
 HAIR_SCALE, HAIR_SPLIT, HAIR_HDR = 0.72, 0.26, 1.15    # hair art: width on the sheet, where the faces end, header scale beside the faces
-HAIR_TOOLS, HAIR_TOOL_SCALE, HAIR_END = 0.865, 1.36, 4560   # barber tools: left edge of their strip, print scale; where the art stops
+HAIR_TOOLS, HAIR_TOOL_TOP, HAIR_TOOL_ROWS, HAIR_END = 0.865, 0.27, 3, 4560   # barber tools: left and top edge of their strip, repeats down the edge; where the art stops
 HDR_DISC = (311.5, 317.5, 148)            # Beauty logo disc on the collab poster: centre and radius
 MED = (1080, 2676, 181, 212)               # Book Now! medallion on the collab poster: centre, radius; printed radius
 FOOT = 470                                 # footer height: rose scallops left, gold ribbon right
@@ -58,19 +58,21 @@ def hair_frame(img, path, end):
     cw, split = round(art.width * 0.3), round(art.height * HAIR_SPLIT)
     w, th = round(cw * f), round(split * f)
 
-    def put(box, size, pos, fade):
+    def put(box, size, pos, fade, fade_in=1):
         rgb, m = (im.crop(box).resize(size, Image.LANCZOS) for im in (art, key))
         ramp = np.ones(size[1], np.float32); ramp[-fade:] = np.linspace(1, 0, fade)   # dissolve at the lower end
+        ramp[:fade_in] = np.linspace(0, 1, fade_in)
         m = Image.fromarray((np.asarray(m, np.float32) * ramp[:, None]).astype(np.uint8))
         img.paste(rgb.filter(ImageFilter.UnsharpMask(2, 70, 2)), pos, m)
 
     put((0, 0, cw, split), (w, th), (0, 0), 1)                                         # her face keeps its shape
     put((0, split, cw, art.height), (w, end - th), (0, th), 320)                       # her hair stretches down the edge
-    put((art.width - cw, 0, art.width, split), (w, th), (img.width - w, 0), round(40 * f))   # his face and shoulder
-    tx = round(art.width * HAIR_TOOLS)                                                 # the strip that holds the tools
-    tw = round((art.width - tx) * HAIR_TOOL_SCALE); tile = round((art.height - split) * HAIR_TOOL_SCALE)
-    for y in range(th, end - tile + 1, tile):
-        put((tx, split, art.width, art.height), (tw, tile), (img.width - tw, y), 1)
+    put((art.width - cw, 0, art.width, split), (w, th), (img.width - w, 0), round(75 * f))   # his face and shoulder
+    tx, ty = round(art.width * HAIR_TOOLS), round(art.height * HAIR_TOOL_TOP)          # the strip that holds the tools
+    tile = (end - th) // HAIR_TOOL_ROWS; tw = round((art.width - tx) * tile / (art.height - ty))
+    assert tw <= 170, tw                                                               # stays inside the side margin
+    for n in range(HAIR_TOOL_ROWS):
+        put((tx, ty, art.width, art.height), (tw, tile), (img.width - tw - 6, th + n * tile), 1, 70)
 
 
 def main():
