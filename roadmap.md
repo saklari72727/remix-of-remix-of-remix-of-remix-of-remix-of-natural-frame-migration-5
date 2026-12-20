@@ -132,3 +132,4 @@
 
 - [ ] Video Promo Nataru: menunggu berkas MP4 dari pemilik (tidak ikut di repositori), lalu tampilkan lagi slide-nya di Promo Bersama.
 - [x] Kalender dinding GGS Beauty 2027 ukuran 31 x 47 cm (PNG di halaman, PNG dan PDF cetak di Files)
+- [x] Kalender 2027: bagian atas memakai identitas gabungan Beauty x Barber

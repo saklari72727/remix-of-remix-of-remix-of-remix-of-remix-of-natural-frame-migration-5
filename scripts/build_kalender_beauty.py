@@ -1,6 +1,7 @@
 """GGS Beauty wall calendar, one sheet with twelve months, 31 x 47 cm at 300 dpi (3661x5551).
-Usage: build_kalender_beauty.py BASE NAIL_SLIDE FONTS_DIR OUT
+Usage: build_kalender_beauty.py BASE NAIL_SLIDE FONTS_DIR OUT [COLLAB]
 BASE is the finished Beauty poster (ribbon colours), NAIL_SLIDE a finished nail slide (HD logo disc).
+With COLLAB (a finished Beauty x Barber poster) the header is the two-brand letterhead lifted from it.
 Sundays and the national holidays in HOLIDAYS print in rose; holiday names are listed under the months.
 """
 import calendar, datetime, sys
@@ -23,9 +24,12 @@ INFO = 'Buka setiap hari 09.00 – 21.00   ·   Jl. Cimanuk, Nazumi (seberang Ba
 PAPER, CARD, ROSE, WINE, GOLD, BLUSH = (253, 240, 243), (255, 250, 251), (194, 24, 91), (84, 16, 46), (201, 160, 92), (250, 214, 226)
 LOGO_C, LOGO_R, LOGO_D = (309.55, 297.81), 167.3, 620
 STRIP, RAD = 300, 61
+HDR_ROWS, HDR_SCALE, COLLAB_PAPER = (110, 500), 1.45, (250, 242, 238)   # two-brand header rows on the collab poster
 
 def main():
     base_path, nail_path, fonts_dir, out = sys.argv[1:5]
+    collab = sys.argv[5] if len(sys.argv) > 5 else None
+    paper = COLLAB_PAPER if collab else PAPER
     base, nail = Image.open(base_path).convert('RGB'), Image.open(nail_path).convert('RGB')
     for m, ds, wd, _ in HOLIDAYS:   # the weekday in the decree must match the calendar
         assert DAYS[(datetime.date(YEAR, m, ds[0]).weekday() + 1) % 7] == wd, (m, ds)
@@ -35,7 +39,7 @@ def main():
         f.set_variation_by_axes([weight] if serif or italic else [14, weight])
         return f
 
-    img = Image.new('RGB', (W, H), PAPER)
+    img = Image.new('RGB', (W, H), paper)
     # footer strip in the poster's ribbon colours, scalloped like the feed footer
     grad = base.crop((0, 2879, 2160, 2880)).resize((W, H), Image.BILINEAR)
     fy = H - STRIP
@@ -48,19 +52,35 @@ def main():
     img.paste(grad, (0, 0), sm.resize((W, H), Image.LANCZOS))
     d = ImageDraw.Draw(img)
 
-    # header: logo disc, title and year
-    r = int(LOGO_R) + 2; cx, cy = round(LOGO_C[0]), round(LOGO_C[1])
-    disc = nail.crop((cx - r, cy - r, cx + r, cy + r)).resize((LOGO_D, LOGO_D), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 70, 2))
-    dm = Image.new('L', (LOGO_D * S, LOGO_D * S), 0)
-    k = LOGO_D * S * (LOGO_R - 1.5) / (2 * r); c = LOGO_D * S / 2
-    ImageDraw.Draw(dm).ellipse((c - k, c - k, c + k, c + k), fill=255)
-    img.paste(disc, (230, 190), dm.resize((LOGO_D, LOGO_D), Image.LANCZOS))
-    d.line((960, 230, 960, 770), fill=GOLD, width=6)
-    d.text((1080, 215), 'K A L E N D E R', font=font(104, 700), fill=WINE)
-    d.text((1068, 800), str(YEAR), font=font(560, 700, True), fill=ROSE, anchor='ls')
-    d.text((W - 230, 470), 'Beauty', font=font(330, 600, italic=True), fill=ROSE, anchor='rs')
-    d.text((W - 236, 600), 'S A L O N   &   S P A', font=font(72, 600), fill=WINE, anchor='rs')
-    d.text((W - 236, 760), 'Grooming is Better', font=font(92, 500, italic=True), fill=WINE, anchor='rs')
+    if collab:
+        # header: both brands, lifted from the collab poster and faded into the sheet at both ends
+        src = Image.open(collab).convert('RGB')
+        hdr = src.crop((0, HDR_ROWS[0], src.width, HDR_ROWS[1]))
+        hdr = hdr.resize((round(hdr.width * HDR_SCALE), round(hdr.height * HDR_SCALE)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 60, 2))
+        hm = Image.new('L', hdr.size, 255); hd = ImageDraw.Draw(hm)
+        for x in range(90):
+            hd.line((x, 0, x, hdr.height), fill=round(255 * x / 90)); hd.line((hdr.width - 1 - x, 0, hdr.width - 1 - x, hdr.height), fill=round(255 * x / 90))
+        img.paste(hdr, ((W - hdr.width) // 2, 70), hm)
+        kf, yf, ty = font(84, 700), font(270, 700, True), 795
+        kw, yw = d.textlength('K A L E N D E R', font=kf), d.textlength(str(YEAR), font=yf)
+        x = (W - kw - 70 - yw) / 2
+        d.text((x, ty), 'K A L E N D E R', font=kf, fill=WINE, anchor='lm')
+        d.text((x + kw + 70, ty - 14), str(YEAR), font=yf, fill=ROSE, anchor='lm')
+        d.line((180, ty, x - 90, ty), fill=GOLD, width=5); d.line((x + kw + 70 + yw + 90, ty, W - 180, ty), fill=GOLD, width=5)
+    else:
+        # header: logo disc, title and year
+        r = int(LOGO_R) + 2; cx, cy = round(LOGO_C[0]), round(LOGO_C[1])
+        disc = nail.crop((cx - r, cy - r, cx + r, cy + r)).resize((LOGO_D, LOGO_D), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 70, 2))
+        dm = Image.new('L', (LOGO_D * S, LOGO_D * S), 0)
+        k = LOGO_D * S * (LOGO_R - 1.5) / (2 * r); c = LOGO_D * S / 2
+        ImageDraw.Draw(dm).ellipse((c - k, c - k, c + k, c + k), fill=255)
+        img.paste(disc, (230, 190), dm.resize((LOGO_D, LOGO_D), Image.LANCZOS))
+        d.line((960, 230, 960, 770), fill=GOLD, width=6)
+        d.text((1080, 215), 'K A L E N D E R', font=font(104, 700), fill=WINE)
+        d.text((1068, 800), str(YEAR), font=font(560, 700, True), fill=ROSE, anchor='ls')
+        d.text((W - 230, 470), 'Beauty', font=font(330, 600, italic=True), fill=ROSE, anchor='rs')
+        d.text((W - 236, 600), 'S A L O N   &   S P A', font=font(72, 600), fill=WINE, anchor='rs')
+        d.text((W - 236, 760), 'Grooming is Better', font=font(92, 500, italic=True), fill=WINE, anchor='rs')
 
     # twelve months, three per row
     red = {(m, x) for m, ds, _, _ in HOLIDAYS for x in ds}
