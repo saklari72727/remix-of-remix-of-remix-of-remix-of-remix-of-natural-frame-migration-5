@@ -133,3 +133,8 @@
 - [ ] Video Promo Nataru: menunggu berkas MP4 dari pemilik (tidak ikut di repositori), lalu tampilkan lagi slide-nya di Promo Bersama.
 - [x] Kalender dinding GGS Beauty 2027 ukuran 31 x 47 cm (PNG di halaman, PNG dan PDF cetak di Files)
 - [x] Kalender 2027: bagian atas memakai identitas gabungan Beauty x Barber
+- [x] Kalender 2027: bagian bawah memuat kontak Beauty dan Barber
+- [x] Kalender 2027: tagline "Grooming is Better" di bagian atas
+- [x] Kalender 2027: latar bagian atas bersih, tanpa bayangan
+- [x] Kalender 2027: footer memakai desain gabungan Beauty x Barber
+- [x] Kalender 2027: warna kalender campuran Beauty (rose) dan Barber (hitam-emas)
