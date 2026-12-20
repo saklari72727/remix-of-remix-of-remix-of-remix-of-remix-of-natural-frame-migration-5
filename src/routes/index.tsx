@@ -54,6 +54,7 @@ import contactCenter from "@/assets/ggs-contact-center-beauty-barber.png";
 import jamBuka from "@/assets/ggs-jam-buka-beauty-barber.png";
 import notaNail from "@/assets/ggs-beauty-nota-nail-art-a4.png";
 import formulirCustomer from "@/assets/ggs-beauty-formulir-customer-a4.png";
+import kalender2027 from "@/assets/ggs-beauty-kalender-2027.png";
 import { PakemCowok } from "@/components/pakem-cowok";
 import { siapkanUnduhan, unduh } from "@/lib/unduh";
 
@@ -154,6 +155,10 @@ const NOTA: Poster[] = [
   { label: "Nota Nail Art", src: notaNail, file: "ggs-beauty-nota-nail-art-A4.png", width: 3508, height: 2480, alt: "Nota nail art GGS Beauty untuk kasir, lembar A4 mendatar berisi dua nota yang dipotong di tengah: No. Nota, tanggal, pelanggan, nail artist, daftar layanan nail dengan kotak centang, kolom harga, diskon persen, jumlah dan total dikosongkan untuk diisi tangan, promo ya atau tidak, total bayar, serta tanda tangan nail artist dan kasir" },
 ];
 
+const KALENDER: Poster[] = [
+  { label: "Kalender 2027", src: kalender2027, file: "ggs-beauty-kalender-2027-31x47cm.png", width: 3661, height: 5551, alt: "Kalender dinding GGS Beauty Salon & Spa tahun 2027, ukuran cetak 31 × 47 cm: logo Beauty, dua belas bulan dalam tiga kolom dengan hari Minggu dan hari libur nasional berwarna merah muda, daftar hari libur nasional, Instagram @ggsbeauty.hair.co, reservasi WA 0823-4277-7723, buka setiap hari 09.00 – 21.00" },
+];
+
 const GROUPS = [
   { label: "Promo Bersama", posters: PROMO },
   { label: "Harga Beauty", posters: HARGA_BEAUTY },
@@ -165,6 +170,7 @@ const GROUPS = [
   { label: "Papan Ruangan", posters: PAPAN },
   { label: "SOP Karyawan", posters: SOP },
   { label: "Nota Kasir", posters: NOTA },
+  { label: "Kalender", posters: KALENDER },
 ];
 
 const selectClass =
