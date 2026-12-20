@@ -142,3 +142,5 @@
 - [x] Kalender 2027: foto tim jadi ilustrasi, owner digabungkan ke gambar tim
 - [x] Kalender 2027: Paket Ekonomis dihapus dari daftar Layanan Barber
 - [x] Kalender 2027: libur nasional dicocokkan dengan SKB 3 Menteri (26 Desember, Isra Mikraj 1449 H, ditambahkan)
+- [x] Kalender 2027: bagian layanan dirombak, tiap layanan dalam bentuk sendiri tersusun ke bawah per brand
+- [x] Kalender 2027: alamat Jalan Cimanuk - Garut di bagian bawah

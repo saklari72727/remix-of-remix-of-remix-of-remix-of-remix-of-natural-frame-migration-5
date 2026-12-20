@@ -30,6 +30,7 @@ PAPER, CARD, ROSE, WINE, GOLD, BLUSH = (253, 240, 243), (255, 250, 251), (194, 2
 LOGO_C, LOGO_R, LOGO_D = (309.55, 297.81), 167.3, 620
 STRIP, RAD = 300, 61
 TAGLINE = 'Grooming is Better'
+ADDRESS = 'Jalan Cimanuk – Garut'           # printed under each brand's contacts in the two-brand footer
 # two-brand version (with COLLAB): everything is lifted from the collab poster without its shadows or background photo
 INK, GL, GOLD_D, BLUSH_T, SAND = (22, 23, 22), (232, 176, 70), (160, 121, 40), (255, 214, 226), (240, 224, 190)
 HDR_ROWS, HDR_SCALE, COLLAB_PAPER = (110, 500), 1.3, (250, 242, 238)
@@ -141,27 +142,25 @@ def main():
     red = {(m, x) for m, ds, _, _ in HOLIDAYS for x in ds}
     mx = 180
     if photo:
-        # team photo on the left (cover-cropped, rounded, no shadow), one services card per brand stacked on the right
+        # team photo on the left (cover-cropped, rounded, no shadow), the services of both brands on the right
         pg = 50
         ph = Image.open(photo).convert('RGB'); sc = max(PHOTO_W / ph.width, PHOTO_H / ph.height)
         ph = ph.resize((round(ph.width * sc) + 1, round(ph.height * sc) + 1), Image.LANCZOS)
         ox, oy = (ph.width - PHOTO_W) // 2, (ph.height - PHOTO_H) // 2
         pm = Image.new('L', (PHOTO_W * S, PHOTO_H * S), 0); ImageDraw.Draw(pm).rounded_rectangle((0, 0, PHOTO_W * S - 1, PHOTO_H * S - 1), radius=56 * S, fill=255)
         img.paste(ph.crop((ox, oy, ox + PHOTO_W, oy + PHOTO_H)), (mx, PHOTO_Y), pm.resize((PHOTO_W, PHOTO_H), Image.LANCZOS))
-        sx, sw, sh, sf = mx + PHOTO_W + pg, W - 2 * mx - PHOTO_W - pg, (PHOTO_H - pg) // 2, font(58, 600)
+        # one column per brand beside the photo: a title pill, then every service in its own pill, stacked downwards
+        sx, cg = mx + PHOTO_W + pg, 44; sw = (W - mx - sx - cg) // 2; sf, hh = font(44, 700), 136
         for i, ((name, text), (_, _, _, fill, ink2)) in enumerate(zip(SERVICES, BRANDS)):
-            sy = PHOTO_Y + i * (sh + pg)
-            d.rounded_rectangle((sx, sy, sx + sw, sy + sh), radius=56, fill=CARD, outline=fill, width=6)
-            d.rounded_rectangle((sx, sy, sx + sw, sy + 130), radius=56, fill=fill); d.rectangle((sx, sy + 70, sx + sw, sy + 130), fill=fill)
-            d.text((sx + sw / 2, sy + 62), name, font=font(80, 700, True), fill=ink2, anchor='mm')
-            lines, cur = [], ''
-            for item in text.split(' · '):
-                t = cur + '  ·  ' + item if cur else item
-                if d.textlength(t, font=sf) <= sw - 110 or not cur: cur = t
-                else: lines.append(cur); cur = item
-            lines.append(cur)
-            for n, line in enumerate(lines):
-                d.text((sx + sw / 2, sy + 130 + (sh - 130) / 2 + (n - (len(lines) - 1) / 2) * 86), line, font=sf, fill=INK, anchor='mm')
+            x0 = sx + i * (sw + cg); items = text.split(' · ')
+            d.rounded_rectangle((x0, PHOTO_Y, x0 + sw, PHOTO_Y + hh), radius=hh // 2, fill=fill)
+            d.text((x0 + sw / 2, PHOTO_Y + hh / 2 - 6), name, font=font(66, 700, True), fill=ink2, anchor='mm')
+            pitch = (PHOTO_H - hh) / len(items); pill = pitch - 20
+            for n, item in enumerate(items):
+                y1 = PHOTO_Y + PHOTO_H - (len(items) - 1 - n) * pitch; y0 = y1 - pill
+                assert d.textlength(item, font=sf) <= sw - 60, item
+                d.rounded_rectangle((x0, y0, x0 + sw, y1), radius=pill / 2, fill=SAND if i else BLUSH_T, outline=GOLD_D if i else ROSE, width=4)
+                d.text((x0 + sw / 2, (y0 + y1) / 2), item, font=sf, fill=INK if i else WINE, anchor='mm')
     cols, k = (4, .75) if photo else (3, 1)
     gap, mh = round(96 * k), round(860 * k); rg = round(70 * k)
     top = PHOTO_Y + PHOTO_H + 70 if photo else 920 if collab else 960
@@ -206,12 +205,13 @@ def main():
         mm = Image.new('L', (2 * pr * S, 2 * pr * S), 0); ImageDraw.Draw(mm).ellipse((3, 3, 2 * pr * S - 3, 2 * pr * S - 3), fill=255)
         cy = fy + FOOT // 2
         img.paste(med, (W // 2 - pr, cy - pr), mm.resize((2 * pr, 2 * pr), Image.LANCZOS))
-        pf, wf = font(84, 700), font(84, 800)
+        pf, wf, af = font(76, 700), font(76, 800), font(58, 600)
         for (name, ig, wa, fill, ink2), cx in zip(BRANDS, ((W // 2 - pr) / 2 + 20, W // 2 + pr + (W - 240 - W // 2 - pr) / 2)):
-            w = d.textlength(ig, font=pf) + 170
-            d.rounded_rectangle((cx - w / 2, fy + 95, cx + w / 2, fy + 255), radius=80, fill=fill)
-            d.text((cx, fy + 172), ig, font=pf, fill=ink2, anchor='mm')
-            d.text((cx, fy + 355), wa, font=wf, fill=fill, anchor='mm')
+            w = d.textlength(ig, font=pf) + 150
+            d.rounded_rectangle((cx - w / 2, fy + 84, cx + w / 2, fy + 218), radius=67, fill=fill)
+            d.text((cx, fy + 148), ig, font=pf, fill=ink2, anchor='mm')
+            d.text((cx, fy + 296), wa, font=wf, fill=fill, anchor='mm')
+            d.text((cx, fy + 390), ADDRESS, font=af, fill=fill, anchor='mm')
     else:
         # contact pills and info line on the strip
         pf = font(74, 700); py = fy + 85
