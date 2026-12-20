@@ -45,6 +45,37 @@ PHOTO_Y, PHOTO_W, PHOTO_H = 930, 1900, 1500
 BRANDS = (('Beauty', '@ggsbeauty.hair.co', 'WA  0823-4277-7723', WINE, BLUSH_T),
           ('Barber', '@hairstudio.ggs.grt', 'WA  0813-3335-9200', INK, GL))
 
+def braid(img, cx, y0, y1, hair, dark, light, bow, bow_dark):
+    """A cute plait down one side: overlapping strands from y0 to y1, a bow on top and a tied tuft at the end."""
+    w, h = 150 * S, (y1 - y0 + 260) * S
+    lay = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    lw, lh = 84 * S, 126 * S                                 # one strand lobe, drawn upright then tilted
+    lobe = Image.new('RGBA', (lw, lh), (0, 0, 0, 0)); ld = ImageDraw.Draw(lobe)
+    ld.ellipse((0, 0, lw - 1, lh - 1), fill=dark); ld.ellipse((5 * S, 5 * S, lw - 5 * S, lh - 5 * S), fill=hair)
+    ld.arc((18 * S, 18 * S, lw - 18 * S, lh - 18 * S), 35, 120, fill=light, width=5 * S)   # shine on the part that stays visible
+    step, n = 62 * S, (y1 - y0 - 150) // 62
+    top = 110 * S
+    # tuft under the last strand, then the strands bottom-up so each one overlaps the one below
+    ty = top + n * step + 30 * S
+    d.polygon(((w / 2 - 30 * S, ty), (w / 2 + 30 * S, ty), (w / 2 + 46 * S, ty + 120 * S), (w / 2 + 14 * S, ty + 150 * S), (w / 2 - 12 * S, ty + 128 * S), (w / 2 - 44 * S, ty + 142 * S)), fill=hair, outline=dark, width=5 * S)
+    for k in (-1, 1): d.line((w / 2 + k * 10 * S, ty + 26 * S, w / 2 + k * 18 * S, ty + 118 * S), fill=dark, width=3 * S)
+    for i in range(n - 1, -1, -1):
+        r = lobe.rotate(34 if i % 2 else -34, resample=Image.BICUBIC, expand=True)
+        lay.alpha_composite(r, (round(w / 2 + (14 * S if i % 2 else -14 * S) - r.width / 2), round(top + i * step - 10 * S)))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle((w / 2 - 36 * S, ty - 8 * S, w / 2 + 36 * S, ty + 22 * S), radius=15 * S, fill=bow, outline=bow_dark, width=4 * S)   # hair tie
+    # bow on top: two loops, two tails, a knot
+    by = 78 * S
+    B = 1.3 * S
+    for k in (-1, 1):
+        d.polygon(((w / 2, by + 18 * B), (w / 2 + k * 30 * B, by + 92 * B), (w / 2 + k * 6 * B, by + 80 * B)), fill=bow, outline=bow_dark, width=4 * S)
+        d.polygon(((w / 2, by), (w / 2 + k * 54 * B, by - 40 * B), (w / 2 + k * 56 * B, by + 38 * B)), fill=bow, outline=bow_dark, width=4 * S)
+        d.line((w / 2 + k * 14 * B, by - 2 * B, w / 2 + k * 42 * B, by - 12 * B), fill=bow_dark, width=3 * S)
+    d.ellipse((w / 2 - 20 * B, by - 20 * B, w / 2 + 20 * B, by + 20 * B), fill=bow, outline=bow_dark, width=4 * S)
+    lay = lay.resize((w // S, h // S), Image.LANCZOS)
+    img.paste(lay, (cx - w // S // 2, y0 - 110), lay)
+
+
 def main():
     base_path, nail_path, fonts_dir, out = sys.argv[1:5]
     collab = sys.argv[5] if len(sys.argv) > 5 else None
@@ -220,6 +251,10 @@ def main():
             d.rounded_rectangle((x, py - 68, x + w, py + 68), radius=68, fill=WINE)
             d.text((x + w / 2, py - 2), t, font=pf, fill=CARD, anchor='mm'); x += w + 110
         d.text((W / 2, py + 148), INFO, font=font(58, 600), fill=WINE, anchor='mm')
+    if collab:
+        # hair frame: a brown plait with a rose bow on the Beauty side, a black one with a gold bow on the Barber side
+        braid(img, 90, 960, fy - 130, (140, 84, 52), (84, 44, 26), (196, 136, 92), (236, 96, 150), ROSE)
+        braid(img, W - 90, 960, fy - 130, (58, 52, 50), INK, (120, 110, 104), GL, GOLD_D)
     img.save(out, dpi=(300, 300), optimize=True); print(out, img.size)
 
 if __name__ == '__main__':

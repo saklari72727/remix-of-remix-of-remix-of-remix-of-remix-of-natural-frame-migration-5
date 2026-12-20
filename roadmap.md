@@ -144,3 +144,4 @@
 - [x] Kalender 2027: libur nasional dicocokkan dengan SKB 3 Menteri (26 Desember, Isra Mikraj 1449 H, ditambahkan)
 - [x] Kalender 2027: bagian layanan dirombak, tiap layanan dalam bentuk sendiri tersusun ke bawah per brand
 - [x] Kalender 2027: alamat Jalan Cimanuk - Garut di bagian bawah
+- [x] Kalender 2027: bingkai rambut lucu di sisi kiri dan kanan
