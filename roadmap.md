@@ -148,3 +148,4 @@
 - [x] Kalender 2027: latar wajah dan rambut dari pojok kiri-kanan (AI); cowok rambut pendek, tanpa rambut panjang di sisi kanan
 - [x] Kalender 2027: latar tanpa gambar wajah/rambut (polos lagi), ilustrasi tim tetap
 - [x] Kalender 2027: Layanan Beauty ditambah Make Up Graduation dan Make Up Wedding
+- [x] Overlay video: PNG teks transparan "Nemu pijatan barber seserius ini di Garut" (pita hitam-emas dan merah muda), grup Overlay Video di halaman

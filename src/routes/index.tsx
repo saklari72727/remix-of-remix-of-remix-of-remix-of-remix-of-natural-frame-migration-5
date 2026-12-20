@@ -55,6 +55,7 @@ import jamBuka from "@/assets/ggs-jam-buka-beauty-barber.png";
 import notaNail from "@/assets/ggs-beauty-nota-nail-art-a4.png";
 import formulirCustomer from "@/assets/ggs-beauty-formulir-customer-a4.png";
 import kalender2027 from "@/assets/ggs-beauty-kalender-2027.png";
+import overlayPijatan from "@/assets/ggs-overlay-teks-pijatan-barber.png";
 import { PakemCowok } from "@/components/pakem-cowok";
 import { siapkanUnduhan, unduh } from "@/lib/unduh";
 
@@ -72,7 +73,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Poster = { label: string; src: string; file: string; alt: string; width?: number; height?: number; video?: { poster: string } };
+type Poster = { label: string; src: string; file: string; alt: string; width?: number; height?: number; video?: { poster: string }; overlay?: boolean };
 
 const PROMO: Poster[] = [
   { label: "Poster Promo Nataru", src: promo, file: "ggs-promo-nataru-diskon-30-HD.png", alt: "GGS Beauty dan GGS Barber, promo Nataru (Natal & Tahun Baru) 14 – 31 Desember 2026: cewek dan cowok bertopi Santa keluar dari jendela berhias Natal di bawah tulisan NATARU berhias dekor Natal dan Tahun Baru, diskon 30% untuk treatment tertentu, wajib reservasi dengan full payment, tidak bisa dadakan" },
@@ -159,6 +160,10 @@ const KALENDER: Poster[] = [
   { label: "Kalender 2027", src: kalender2027, file: "ggs-kalender-2027-31x47cm.png", width: 3661, height: 5551, alt: "Kalender dinding GGS Beauty dan GGS Barber tahun 2027, ukuran cetak 31 × 47 cm: logo Beauty dan Barber di atas latar polos, tagline Grooming is Better, ilustrasi tim GGS bersama owner saat family gathering di kebun teh di samping daftar layanan Beauty dan layanan Barber, dua belas bulan berukuran kecil empat per baris berselang warna merah muda Beauty dan hitam-emas Barber dengan hari Minggu dan hari libur nasional berwarna merah muda, daftar hari libur nasional, footer gabungan berisi @ggsbeauty.hair.co WA 0823-4277-7723 dan @hairstudio.ggs.grt WA 0813-3335-9200 serta alamat Jalan Cimanuk – Garut" },
 ];
 
+const OVERLAY: Poster[] = [
+  { label: "Pijatan Barber", src: overlayPijatan, file: "ggs-overlay-teks-pijatan-barber.png", width: 1294, height: 450, overlay: true, alt: "Teks overlay video berlatar transparan: pita hitam bertulisan emas Nemu pijatan barber dan pita merah muda bertulisan putih seserius ini di Garut" },
+];
+
 const GROUPS = [
   { label: "Promo Bersama", posters: PROMO },
   { label: "Harga Beauty", posters: HARGA_BEAUTY },
@@ -171,6 +176,7 @@ const GROUPS = [
   { label: "SOP Karyawan", posters: SOP },
   { label: "Nota Kasir", posters: NOTA },
   { label: "Kalender", posters: KALENDER },
+  { label: "Overlay Video", posters: OVERLAY },
 ];
 
 const selectClass =
@@ -223,7 +229,7 @@ function Index() {
         {p.video ? (
           <video key={p.src} src={p.src} poster={p.video.poster} aria-label={p.alt} controls loop playsInline preload="metadata" className="aspect-[3/4] w-full bg-paper shadow-poster" />
         ) : (
-          <img key={p.src} src={p.src} alt={p.alt} width={p.width ?? 2160} height={p.height ?? 2880} fetchPriority="high" className="h-auto w-full shadow-poster" />
+          <img key={p.src} src={p.src} alt={p.alt} width={p.width ?? 2160} height={p.height ?? 2880} fetchPriority="high" className={p.overlay ? "h-auto w-full rounded-xl bg-[repeating-conic-gradient(#d4d4d8_0_25%,#f4f4f5_0_50%)] bg-[length:24px_24px] p-4" : "h-auto w-full shadow-poster"} />
         )}
         <button
           type="button"
