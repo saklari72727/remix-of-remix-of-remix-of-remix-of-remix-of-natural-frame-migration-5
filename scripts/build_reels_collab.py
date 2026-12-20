@@ -11,7 +11,7 @@ from pertajam_foto import tajam
 OUT = sys.argv[1] if len(sys.argv) > 1 else DIR + 'reels.png'
 TOP, SH, HEADER_DROP = 480, 3840, int(os.environ.get('HEADER_DROP', 120))   # same grid-crop offset as the Beauty Story
 HDR_ROWS, DISC = (110, 500), (311.5, 317.5, 152)                           # header rows and Beauty logo disc on the poster
-TEXT_W, TEXT_CY = 1780, int(os.environ.get('TEXT_CY', SH // 2))             # ribbons: width on the cover, centre row
+TEXT_W, TEXT_CY = int(os.environ.get('TEXT_W', 1780)), int(os.environ.get('TEXT_CY', SH // 2))             # ribbons: width on the cover, centre row
 
 img = tajam(ImageOps.fit(ImageOps.exif_transpose(Image.open(os.environ['PHOTO'])).convert('RGB'), (W, SH), method=Image.LANCZOS), 1.2, 50, 2)
 
