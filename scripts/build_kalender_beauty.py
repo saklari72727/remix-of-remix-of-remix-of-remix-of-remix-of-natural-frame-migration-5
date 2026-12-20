@@ -17,12 +17,13 @@ MONTHS = 'Januari Februari Maret April Mei Juni Juli Agustus September Oktober N
 SHORT = 'Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des'.split()
 DAYS = 'Min Sen Sel Rab Kam Jum Sab'.split()
 # national holidays (SKB 3 Menteri, 15 September 2026): (month, days, weekday of the first day, name)
-HOLIDAYS = ((1, (1,), 'Jum', 'Tahun Baru Masehi'), (1, (5,), 'Sel', 'Isra Mikraj'), (2, (6,), 'Sab', 'Tahun Baru Imlek'),
+HOLIDAYS = ((1, (1,), 'Jum', 'Tahun Baru Masehi'), (1, (5,), 'Sel', 'Isra Mikraj 1448 H'), (2, (6,), 'Sab', 'Tahun Baru Imlek'),
             (3, (8,), 'Sen', 'Hari Suci Nyepi'), (3, (10, 11), 'Rab', 'Idulfitri 1448 H'), (3, (26,), 'Jum', 'Wafat Yesus Kristus'),
             (3, (28,), 'Min', 'Paskah'), (5, (1,), 'Sab', 'Hari Buruh'), (5, (6,), 'Kam', 'Kenaikan Yesus Kristus'),
             (5, (17,), 'Sen', 'Iduladha 1448 H'), (5, (20,), 'Kam', 'Hari Raya Waisak'), (6, (1,), 'Sel', 'Hari Lahir Pancasila'),
             (6, (6,), 'Min', 'Tahun Baru Islam 1449 H'), (8, (15,), 'Min', 'Maulid Nabi Muhammad'),
-            (8, (17,), 'Sel', 'Hari Kemerdekaan RI'), (12, (25,), 'Sab', 'Hari Raya Natal'))
+            (8, (17,), 'Sel', 'Hari Kemerdekaan RI'), (12, (25,), 'Sab', 'Hari Raya Natal'),
+            (12, (26,), 'Min', 'Isra Mikraj 1449 H'))
 CONTACT = ('@ggsbeauty.hair.co', 'Reservasi WA 0823-4277-7723')
 INFO = 'Buka setiap hari 09.00 – 21.00   ·   Jl. Cimanuk, Nazumi (seberang Barber GGS)'
 PAPER, CARD, ROSE, WINE, GOLD, BLUSH = (253, 240, 243), (255, 250, 251), (194, 24, 91), (84, 16, 46), (201, 160, 92), (250, 214, 226)
@@ -193,7 +194,7 @@ def main():
     d.line((mx, ly, W / 2 - 640, ly), fill=ROSE if collab else GOLD, width=4); d.line((W / 2 + 640, ly, W - mx, ly), fill=GOLD_D if collab else GOLD, width=4)
     rows = -(-len(HOLIDAYS) // 4); colw = (W - 2 * mx) / 4
     for i, (m, ds, _, name) in enumerate(HOLIDAYS):
-        x, y = mx + (i // rows) * colw, ly + 100 + (i % rows) * (70 if collab else 82)
+        x, y = mx + (i // rows) * colw, ly + (92 if collab else 100) + (i % rows) * (62 if collab else 82)
         date = ('–'.join(map(str, ds)) if len(ds) > 1 else str(ds[0])) + ' ' + SHORT[m - 1]
         d.text((x, y), date, font=font(50, 800), fill=ROSE, anchor='lm')
         d.text((x + 250, y), name, font=font(48, 500), fill=ink, anchor='lm')

@@ -140,3 +140,5 @@
 - [x] Kalender 2027: warna kalender campuran Beauty (rose) dan Barber (hitam-emas)
 - [x] Kalender 2027: foto tim dan daftar layanan di atas, kalender dikecilkan ke bawah
 - [x] Kalender 2027: foto tim jadi ilustrasi, owner digabungkan ke gambar tim
+- [x] Kalender 2027: Paket Ekonomis dihapus dari daftar Layanan Barber
+- [x] Kalender 2027: libur nasional dicocokkan dengan SKB 3 Menteri (26 Desember, Isra Mikraj 1449 H, ditambahkan)
