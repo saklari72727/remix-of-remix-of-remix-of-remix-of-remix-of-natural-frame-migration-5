@@ -150,3 +150,4 @@
 - [x] Kalender 2027: Layanan Beauty ditambah Make Up Graduation dan Make Up Wedding
 - [x] Overlay video: PNG teks transparan "Nemu pijatan barber seserius ini di Garut" (pita hitam-emas dan merah muda), grup Overlay Video di halaman
 - [x] Sampul reels 9:16 gabungan Beauty x Barber dari foto pijatan barber, tulisan "Nemu pijatan barber seserius ini di Garut", pas potongan feed 3:4, tampil di halaman
+- [x] Sampul reels: header dinaikkan agar sama persis dengan desain feed 3:4 (seperti Story Nataru)

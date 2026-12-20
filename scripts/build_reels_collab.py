@@ -9,7 +9,7 @@ exec(open(os.path.join(HERE, 'build_contact_center_collab.py')).read().split('# 
 from PIL import ImageOps
 from pertajam_foto import tajam
 OUT = sys.argv[1] if len(sys.argv) > 1 else DIR + 'reels.png'
-TOP, SH, HEADER_DROP = 480, 3840, int(os.environ.get('HEADER_DROP', 120))   # same grid-crop offset as the Beauty Story
+TOP, SH, HEADER_DROP = 480, 3840, int(os.environ.get('HEADER_DROP', 0))   # 0 = the feed's exact header inset inside the centred 3:4 crop, like Story Nataru
 HDR_ROWS, DISC = (110, 500), (311.5, 317.5, 152)                           # header rows and Beauty logo disc on the poster
 TEXT_W, TEXT_CY = int(os.environ.get('TEXT_W', 1780)), int(os.environ.get('TEXT_CY', SH // 2))             # ribbons: width on the cover, centre row
 
