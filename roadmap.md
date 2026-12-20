@@ -145,3 +145,4 @@
 - [x] Kalender 2027: bagian layanan dirombak, tiap layanan dalam bentuk sendiri tersusun ke bawah per brand
 - [x] Kalender 2027: alamat Jalan Cimanuk - Garut di bagian bawah
 - [x] Kalender 2027: bingkai rambut lucu di sisi kiri dan kanan
+- [ ] Kalender 2027: latar wajah dan rambut dari pojok kiri-kanan (AI); cowok rambut pendek, tanpa rambut panjang di sisi kanan

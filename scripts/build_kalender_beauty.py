@@ -34,6 +34,8 @@ ADDRESS = 'Jalan Cimanuk – Garut'           # printed under each brand's conta
 # two-brand version (with COLLAB): everything is lifted from the collab poster without its shadows or background photo
 INK, GL, GOLD_D, BLUSH_T, SAND = (22, 23, 22), (232, 176, 70), (160, 121, 40), (255, 214, 226), (240, 224, 190)
 HDR_ROWS, HDR_SCALE, COLLAB_PAPER = (110, 500), 1.3, (250, 242, 238)
+HAIR_SCALE, HAIR_SPLIT, HAIR_HDR = 0.72, 0.26, 1.15    # hair art: width on the sheet, where the faces end, header scale beside the faces
+HAIR_TOOLS, HAIR_TOOL_SCALE, HAIR_END = 0.865, 1.36, 4560   # barber tools: left edge of their strip, print scale; where the art stops
 HDR_DISC = (311.5, 317.5, 148)            # Beauty logo disc on the collab poster: centre and radius
 MED = (1080, 2676, 181, 212)               # Book Now! medallion on the collab poster: centre, radius; printed radius
 FOOT = 470                                 # footer height: rose scallops left, gold ribbon right
@@ -45,41 +47,37 @@ PHOTO_Y, PHOTO_W, PHOTO_H = 930, 1900, 1500
 BRANDS = (('Beauty', '@ggsbeauty.hair.co', 'WA  0823-4277-7723', WINE, BLUSH_T),
           ('Barber', '@hairstudio.ggs.grt', 'WA  0813-3335-9200', INK, GL))
 
-def braid(img, cx, y0, y1, hair, dark, light, bow, bow_dark):
-    """A cute plait down one side: overlapping strands from y0 to y1, a bow on top and a tied tuft at the end."""
-    w, h = 150 * S, (y1 - y0 + 260) * S
-    lay = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    lw, lh = 84 * S, 126 * S                                 # one strand lobe, drawn upright then tilted
-    lobe = Image.new('RGBA', (lw, lh), (0, 0, 0, 0)); ld = ImageDraw.Draw(lobe)
-    ld.ellipse((0, 0, lw - 1, lh - 1), fill=dark); ld.ellipse((5 * S, 5 * S, lw - 5 * S, lh - 5 * S), fill=hair)
-    ld.arc((18 * S, 18 * S, lw - 18 * S, lh - 18 * S), 35, 120, fill=light, width=5 * S)   # shine on the part that stays visible
-    step, n = 62 * S, (y1 - y0 - 150) // 62
-    top = 110 * S
-    # tuft under the last strand, then the strands bottom-up so each one overlaps the one below
-    ty = top + n * step + 30 * S
-    d.polygon(((w / 2 - 30 * S, ty), (w / 2 + 30 * S, ty), (w / 2 + 46 * S, ty + 120 * S), (w / 2 + 14 * S, ty + 150 * S), (w / 2 - 12 * S, ty + 128 * S), (w / 2 - 44 * S, ty + 142 * S)), fill=hair, outline=dark, width=5 * S)
-    for k in (-1, 1): d.line((w / 2 + k * 10 * S, ty + 26 * S, w / 2 + k * 18 * S, ty + 118 * S), fill=dark, width=3 * S)
-    for i in range(n - 1, -1, -1):
-        r = lobe.rotate(34 if i % 2 else -34, resample=Image.BICUBIC, expand=True)
-        lay.alpha_composite(r, (round(w / 2 + (14 * S if i % 2 else -14 * S) - r.width / 2), round(top + i * step - 10 * S)))
-    d = ImageDraw.Draw(lay)
-    d.rounded_rectangle((w / 2 - 36 * S, ty - 8 * S, w / 2 + 36 * S, ty + 22 * S), radius=15 * S, fill=bow, outline=bow_dark, width=4 * S)   # hair tie
-    # bow on top: two loops, two tails, a knot
-    by = 78 * S
-    B = 1.3 * S
-    for k in (-1, 1):
-        d.polygon(((w / 2, by + 18 * B), (w / 2 + k * 30 * B, by + 92 * B), (w / 2 + k * 6 * B, by + 80 * B)), fill=bow, outline=bow_dark, width=4 * S)
-        d.polygon(((w / 2, by), (w / 2 + k * 54 * B, by - 40 * B), (w / 2 + k * 56 * B, by + 38 * B)), fill=bow, outline=bow_dark, width=4 * S)
-        d.line((w / 2 + k * 14 * B, by - 2 * B, w / 2 + k * 42 * B, by - 12 * B), fill=bow_dark, width=3 * S)
-    d.ellipse((w / 2 - 20 * B, by - 20 * B, w / 2 + 20 * B, by + 20 * B), fill=bow, outline=bow_dark, width=4 * S)
-    lay = lay.resize((w // S, h // S), Image.LANCZOS)
-    img.paste(lay, (cx - w // S // 2, y0 - 110), lay)
+def hair_frame(img, path, end):
+    """AI-painted faces in the top corners, keyed onto the paper so they melt into it: her long hair runs down the
+    left edge, small barber tools repeat down the right edge under him (he keeps short hair). Both stop at `end`."""
+    art = Image.open(path).convert('RGB')
+    a = np.asarray(art, np.float32)
+    bg = np.median(a[:, a.shape[1] * 2 // 5:a.shape[1] * 3 // 5].reshape(-1, 3), 0)
+    key = Image.fromarray((np.clip((np.abs(a - bg).max(2) - 10) / 26, 0, 1) * 255).astype(np.uint8))
+    f = HAIR_SCALE * img.width / art.width
+    cw, split = round(art.width * 0.3), round(art.height * HAIR_SPLIT)
+    w, th = round(cw * f), round(split * f)
+
+    def put(box, size, pos, fade):
+        rgb, m = (im.crop(box).resize(size, Image.LANCZOS) for im in (art, key))
+        ramp = np.ones(size[1], np.float32); ramp[-fade:] = np.linspace(1, 0, fade)   # dissolve at the lower end
+        m = Image.fromarray((np.asarray(m, np.float32) * ramp[:, None]).astype(np.uint8))
+        img.paste(rgb.filter(ImageFilter.UnsharpMask(2, 70, 2)), pos, m)
+
+    put((0, 0, cw, split), (w, th), (0, 0), 1)                                         # her face keeps its shape
+    put((0, split, cw, art.height), (w, end - th), (0, th), 320)                       # her hair stretches down the edge
+    put((art.width - cw, 0, art.width, split), (w, th), (img.width - w, 0), round(40 * f))   # his face and shoulder
+    tx = round(art.width * HAIR_TOOLS)                                                 # the strip that holds the tools
+    tw = round((art.width - tx) * HAIR_TOOL_SCALE); tile = round((art.height - split) * HAIR_TOOL_SCALE)
+    for y in range(th, end - tile + 1, tile):
+        put((tx, split, art.width, art.height), (tw, tile), (img.width - tw, y), 1)
 
 
 def main():
     base_path, nail_path, fonts_dir, out = sys.argv[1:5]
     collab = sys.argv[5] if len(sys.argv) > 5 else None
     photo = sys.argv[6] if len(sys.argv) > 6 else None
+    hair = sys.argv[7] if len(sys.argv) > 7 else None
     paper = COLLAB_PAPER if collab else PAPER
     base, nail = Image.open(base_path).convert('RGB'), Image.open(nail_path).convert('RGB')
     for m, ds, wd, _ in HOLIDAYS:   # the weekday in the decree must match the calendar
@@ -101,6 +99,8 @@ def main():
     img = Image.new('RGB', (W, H), paper)
     src = Image.open(collab).convert('RGB') if collab else None
     fy = H - (FOOT if collab else STRIP)
+    if hair:
+        hair_frame(img, hair, HAIR_END)
     sm = Image.new('L', (W * S, H * S), 0); sd = ImageDraw.Draw(sm)
     if collab:
         # footer: rose scallops for Beauty on the left, gold ribbon for Barber on the right, flat colours without shadows
@@ -139,14 +139,15 @@ def main():
         yy, xx = np.mgrid[:a.shape[0], :a.shape[1]]
         dcx, dcy, dr = HDR_DISC[0], HDR_DISC[1] - HDR_ROWS[0], HDR_DISC[2]
         alpha[(xx - dcx) ** 2 + (yy - dcy) ** 2 < (dr + 60) ** 2] = 0
-        size = (round(hdr.width * HDR_SCALE), round(hdr.height * HDR_SCALE))
+        hs = HAIR_HDR if hair else HDR_SCALE
+        size = (round(hdr.width * hs), round(hdr.height * hs))
         hm = Image.fromarray((alpha * 255).astype(np.uint8)).resize(size, Image.LANCZOS)
         hdr = hdr.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 60, 2))
-        hx, hy = (W - size[0]) // 2, 60
+        hx, hy = (W - size[0]) // 2, 60 + round(hdr.height * (HDR_SCALE - hs) / 2)
         img.paste(hdr, (hx, hy), hm)
-        ds = round(2 * dr * HDR_SCALE) + 8
+        ds = round(2 * dr * hs) + 8
         disc, dm = logo_disc(ds)
-        img.paste(disc, (round(hx + dcx * HDR_SCALE - ds / 2), round(hy + dcy * HDR_SCALE - ds / 2)), dm)
+        img.paste(disc, (round(hx + dcx * hs - ds / 2), round(hy + dcy * hs - ds / 2)), dm)
         # title: KALENDER and the year in a rose-to-gold blend, tagline under it
         kf, yf, ty = font(84, 700), font(220, 700, True), 672
         kw, yw = d.textlength('K A L E N D E R', font=kf), d.textlength(str(YEAR), font=yf)
@@ -156,7 +157,8 @@ def main():
         t = np.clip((np.arange(W, dtype=np.float32) - (x + kw + 70)) / yw, 0, 1)[None, :, None]
         blend = (np.array(ROSE, np.float32) * (1 - t) + np.array(GOLD_D, np.float32) * t).astype(np.uint8)
         img.paste(Image.fromarray(np.repeat(blend, H, 0)), (0, 0), tm)
-        d.line((180, ty, x - 90, ty), fill=ROSE, width=5); d.line((x + kw + 70 + yw + 90, ty, W - 180, ty), fill=GOLD_D, width=5)
+        rx = 720 if hair else 180
+        d.line((rx, ty, x - 90, ty), fill=ROSE, width=5); d.line((x + kw + 70 + yw + 90, ty, W - rx, ty), fill=GOLD_D, width=5)
         d.text((W / 2, 836), TAGLINE, font=font(80, 500, italic=True), fill=INK, anchor='mm')
     else:
         # header: logo disc, title and year
@@ -221,6 +223,7 @@ def main():
     ink = INK if collab else WINE
     ly = top + (12 // cols) * (mh + rg) + 10
     d.text((W / 2, ly), 'H A R I   L I B U R   N A S I O N A L', font=font(58, 700), fill=ink, anchor='mm')
+    assert not hair or HAIR_END <= ly, ly   # the art must stop above the holiday list
     d.line((mx, ly, W / 2 - 640, ly), fill=ROSE if collab else GOLD, width=4); d.line((W / 2 + 640, ly, W - mx, ly), fill=GOLD_D if collab else GOLD, width=4)
     rows = -(-len(HOLIDAYS) // 4); colw = (W - 2 * mx) / 4
     for i, (m, ds, _, name) in enumerate(HOLIDAYS):
@@ -251,10 +254,6 @@ def main():
             d.rounded_rectangle((x, py - 68, x + w, py + 68), radius=68, fill=WINE)
             d.text((x + w / 2, py - 2), t, font=pf, fill=CARD, anchor='mm'); x += w + 110
         d.text((W / 2, py + 148), INFO, font=font(58, 600), fill=WINE, anchor='mm')
-    if collab:
-        # hair frame: a brown plait with a rose bow on the Beauty side, a black one with a gold bow on the Barber side
-        braid(img, 90, 960, fy - 130, (140, 84, 52), (84, 44, 26), (196, 136, 92), (236, 96, 150), ROSE)
-        braid(img, W - 90, 960, fy - 130, (58, 52, 50), INK, (120, 110, 104), GL, GOLD_D)
     img.save(out, dpi=(300, 300), optimize=True); print(out, img.size)
 
 if __name__ == '__main__':
