@@ -1,0 +1,72 @@
+[
+  {
+    "capability": "code",
+    "source": "github: simalakuma1881/remix-of-remix-of-remix-of-remix-of-remix-of-natural-frame-migration-5 (same TanStack Start template)",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "poster images and grid video (122 files committed in src/assets, ~345 MB)",
+    "source": "repository working tree",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "Nataru promo video (ggs-promo-nataru-video-hd.mp4, 29 MB)",
+    "source": "CDN asset of the source project only; never committed, not downloadable (401)",
+    "outcome": "user_action",
+    "status": "pending",
+    "next_action": "user supplies the MP4; upload as an asset and restore the 'Video Promo Nataru' slide in src/routes/index.tsx (PROMO, after the poster, video poster = promo)"
+  },
+  {
+    "capability": "schema",
+    "source": "none detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "records",
+    "source": "none detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "auth identities and authorization",
+    "source": "none detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "none (Pakem Cowok photos stay in the browser)",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "external providers, public endpoints, callbacks, webhooks, schedules, secrets",
+    "source": "none detected (only a Google Fonts link; NAIL_*/SYARAT_*/PHOTO are local poster-script inputs)",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "cutover",
+    "source": "source project published URL unknown",
+    "outcome": "user_action",
+    "status": "pending",
+    "next_action": "user publishes this project when ready"
+  },
+  {
+    "capability": "verification",
+    "source": "",
+    "outcome": "verify",
+    "status": "verified",
+    "next_action": ""
+  }
+]
