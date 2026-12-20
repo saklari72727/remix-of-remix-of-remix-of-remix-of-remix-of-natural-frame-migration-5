@@ -1,8 +1,10 @@
 """GGS Beauty wall calendar, one sheet with twelve months, 31 x 47 cm at 300 dpi (3661x5551).
-Usage: build_kalender_beauty.py BASE NAIL_SLIDE FONTS_DIR OUT [COLLAB]
+Usage: build_kalender_beauty.py BASE NAIL_SLIDE FONTS_DIR OUT [COLLAB [PHOTO]]
 BASE is the finished Beauty poster (ribbon colours), NAIL_SLIDE a finished nail slide (HD logo disc).
 With COLLAB (a finished Beauty x Barber poster) the sheet becomes the two-brand version: logos and wordmark lifted
 from it onto clean paper (no shadows), months alternating Beauty rose and Barber black-gold, two-brand footer.
+With PHOTO (the team photo, already cropped near 19:15 and enlarged with perbesar_foto.py) the photo and one services
+card per brand sit above the months, which then shrink to four per row.
 Sundays and the national holidays in HOLIDAYS print in rose; holiday names are listed under the months.
 """
 import calendar, datetime, sys
@@ -33,6 +35,10 @@ HDR_ROWS, HDR_SCALE, COLLAB_PAPER = (110, 500), 1.3, (250, 242, 238)
 HDR_DISC = (311.5, 317.5, 148)            # Beauty logo disc on the collab poster: centre and radius
 MED = (1080, 2676, 181, 212)               # Book Now! medallion on the collab poster: centre, radius; printed radius
 FOOT = 470                                 # footer height: rose scallops left, gold ribbon right
+# services per brand, shown under the photos
+SERVICES = (('Layanan Beauty', 'Nail Art · Haircut & Styling · Colouring · Creambath · Hair Treatment · Keratin · Massage · Totok Wajah · MeniPedi · Waxing · Bekam · Lulur & Masker · Treatment Anak'),
+            ('Layanan Barber', 'Hair Cut · Keramas · Potong Kumis & Jenggot · Pijat Kepala · Facial · Creambath · Perming · Keratin Smoothing · Colouring · Highlight · Paket Ekonomis'))
+PHOTO_Y, PHOTO_W, PHOTO_H = 930, 1900, 1500
 # brand, Instagram, WhatsApp, pill colour, pill text colour
 BRANDS = (('Beauty', '@ggsbeauty.hair.co', 'WA  0823-4277-7723', WINE, BLUSH_T),
           ('Barber', '@hairstudio.ggs.grt', 'WA  0813-3335-9200', INK, GL))
@@ -40,6 +46,7 @@ BRANDS = (('Beauty', '@ggsbeauty.hair.co', 'WA  0823-4277-7723', WINE, BLUSH_T),
 def main():
     base_path, nail_path, fonts_dir, out = sys.argv[1:5]
     collab = sys.argv[5] if len(sys.argv) > 5 else None
+    photo = sys.argv[6] if len(sys.argv) > 6 else None
     paper = COLLAB_PAPER if collab else PAPER
     base, nail = Image.open(base_path).convert('RGB'), Image.open(nail_path).convert('RGB')
     for m, ds, wd, _ in HOLIDAYS:   # the weekday in the decree must match the calendar
@@ -131,31 +138,57 @@ def main():
 
     # twelve months, three per row; in the two-brand version the cards alternate Beauty rose and Barber black-gold
     red = {(m, x) for m, ds, _, _ in HOLIDAYS for x in ds}
-    mx, gap, top, mh = 180, 96, 920 if collab else 960, 860
-    mw = (W - 2 * mx - 2 * gap) // 3; cw = (mw - 80) / 7
+    mx = 180
+    if photo:
+        # team photo on the left (cover-cropped, rounded, no shadow), one services card per brand stacked on the right
+        pg = 50
+        ph = Image.open(photo).convert('RGB'); sc = max(PHOTO_W / ph.width, PHOTO_H / ph.height)
+        ph = ph.resize((round(ph.width * sc) + 1, round(ph.height * sc) + 1), Image.LANCZOS)
+        ox, oy = (ph.width - PHOTO_W) // 2, (ph.height - PHOTO_H) // 2
+        pm = Image.new('L', (PHOTO_W * S, PHOTO_H * S), 0); ImageDraw.Draw(pm).rounded_rectangle((0, 0, PHOTO_W * S - 1, PHOTO_H * S - 1), radius=56 * S, fill=255)
+        img.paste(ph.crop((ox, oy, ox + PHOTO_W, oy + PHOTO_H)), (mx, PHOTO_Y), pm.resize((PHOTO_W, PHOTO_H), Image.LANCZOS))
+        sx, sw, sh, sf = mx + PHOTO_W + pg, W - 2 * mx - PHOTO_W - pg, (PHOTO_H - pg) // 2, font(58, 600)
+        for i, ((name, text), (_, _, _, fill, ink2)) in enumerate(zip(SERVICES, BRANDS)):
+            sy = PHOTO_Y + i * (sh + pg)
+            d.rounded_rectangle((sx, sy, sx + sw, sy + sh), radius=56, fill=CARD, outline=fill, width=6)
+            d.rounded_rectangle((sx, sy, sx + sw, sy + 130), radius=56, fill=fill); d.rectangle((sx, sy + 70, sx + sw, sy + 130), fill=fill)
+            d.text((sx + sw / 2, sy + 62), name, font=font(80, 700, True), fill=ink2, anchor='mm')
+            lines, cur = [], ''
+            for item in text.split(' · '):
+                t = cur + '  ·  ' + item if cur else item
+                if d.textlength(t, font=sf) <= sw - 110 or not cur: cur = t
+                else: lines.append(cur); cur = item
+            lines.append(cur)
+            for n, line in enumerate(lines):
+                d.text((sx + sw / 2, sy + 130 + (sh - 130) / 2 + (n - (len(lines) - 1) / 2) * 86), line, font=sf, fill=INK, anchor='mm')
+    cols, k = (4, .75) if photo else (3, 1)
+    gap, mh = round(96 * k), round(860 * k); rg = round(70 * k)
+    top = PHOTO_Y + PHOTO_H + 70 if photo else 920 if collab else 960
+    mw = (W - 2 * mx - (cols - 1) * gap) // cols; cw = (mw - 80 * k) / 7
+    Z = lambda v: round(v * k)
     cal = calendar.Calendar(firstweekday=6)
     for i in range(12):
-        barber = bool(collab) and i % 2 == 1
+        barber = bool(collab) and (i // cols + i % cols) % 2 == 1
         bar, title, edge, rule, num = (INK, GL, SAND, GOLD_D, INK) if barber else (ROSE, CARD, BLUSH, GOLD, WINE)
-        x0, y0 = mx + (i % 3) * (mw + gap), top + (i // 3) * (mh + 70)
-        d.rounded_rectangle((x0, y0, x0 + mw, y0 + mh), radius=56, fill=CARD, outline=edge, width=5)
-        d.rounded_rectangle((x0, y0, x0 + mw, y0 + 150), radius=56, fill=bar)
-        d.rectangle((x0, y0 + 90, x0 + mw, y0 + 150), fill=bar)
-        d.text((x0 + mw / 2, y0 + 72), MONTHS[i], font=font(92, 700, True), fill=title, anchor='mm')
+        x0, y0 = mx + (i % cols) * (mw + gap), top + (i // cols) * (mh + rg)
+        d.rounded_rectangle((x0, y0, x0 + mw, y0 + mh), radius=Z(56), fill=CARD, outline=edge, width=5)
+        d.rounded_rectangle((x0, y0, x0 + mw, y0 + Z(150)), radius=Z(56), fill=bar)
+        d.rectangle((x0, y0 + Z(90), x0 + mw, y0 + Z(150)), fill=bar)
+        d.text((x0 + mw / 2, y0 + Z(72)), MONTHS[i], font=font(Z(92), 700, True), fill=title, anchor='mm')
         for j, name in enumerate(DAYS):
-            d.text((x0 + 40 + (j + .5) * cw, y0 + 212), name, font=font(46, 700), fill=ROSE if j == 0 else num, anchor='mm')
-        d.line((x0 + 44, y0 + 256, x0 + mw - 44, y0 + 256), fill=rule, width=4)
+            d.text((x0 + 40 * k + (j + .5) * cw, y0 + Z(212)), name, font=font(Z(46), 700), fill=ROSE if j == 0 else num, anchor='mm')
+        d.line((x0 + Z(44), y0 + Z(256), x0 + mw - Z(44), y0 + Z(256)), fill=rule, width=4)
         for wk, week in enumerate(cal.monthdayscalendar(YEAR, i + 1)):
             for j, day in enumerate(week):
                 if not day: continue
-                px, py = x0 + 40 + (j + .5) * cw, y0 + 318 + wk * 92
+                px, py = x0 + 40 * k + (j + .5) * cw, y0 + Z(318) + wk * Z(92)
                 hol = (i + 1, day) in red
-                if hol: d.ellipse((px - 46, py - 44, px + 46, py + 48), fill=BLUSH)
-                d.text((px, py), str(day), font=font(60, 800 if hol else 600), fill=ROSE if hol or j == 0 else num, anchor='mm')
+                if hol: d.ellipse((px - Z(46), py - Z(44), px + Z(46), py + Z(48)), fill=BLUSH)
+                d.text((px, py), str(day), font=font(Z(60), 800 if hol else 600), fill=ROSE if hol or j == 0 else num, anchor='mm')
 
     # holiday names, four columns
     ink = INK if collab else WINE
-    ly = top + 4 * (mh + 70) + 10
+    ly = top + (12 // cols) * (mh + rg) + 10
     d.text((W / 2, ly), 'H A R I   L I B U R   N A S I O N A L', font=font(58, 700), fill=ink, anchor='mm')
     d.line((mx, ly, W / 2 - 640, ly), fill=ROSE if collab else GOLD, width=4); d.line((W / 2 + 640, ly, W - mx, ly), fill=GOLD_D if collab else GOLD, width=4)
     rows = -(-len(HOLIDAYS) // 4); colw = (W - 2 * mx) / 4

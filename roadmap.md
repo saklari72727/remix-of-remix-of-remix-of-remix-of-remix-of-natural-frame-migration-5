@@ -138,3 +138,4 @@
 - [x] Kalender 2027: latar bagian atas bersih, tanpa bayangan
 - [x] Kalender 2027: footer memakai desain gabungan Beauty x Barber
 - [x] Kalender 2027: warna kalender campuran Beauty (rose) dan Barber (hitam-emas)
+- [x] Kalender 2027: foto tim dan daftar layanan di atas, kalender dikecilkan ke bawah
