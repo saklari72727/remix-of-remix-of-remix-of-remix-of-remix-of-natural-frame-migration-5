@@ -163,7 +163,7 @@ const KALENDER: Poster[] = [
 ];
 
 const OVERLAY: Poster[] = [
-  { label: "Promo Akhir Tahun", src: overlayAkhirTahun, file: "ggs-overlay-teks-promo-akhir-tahun.png", width: 1469, height: 629, overlay: true, alt: "Teks overlay video berlatar transparan: pita hitam bertulisan emas Masa akhir tahun caludi, pita merah muda bertulisan putih harus gaya bareng GGS, dan pita hitam bertulisan emas Promo 30%" },
+  { label: "Promo Akhir Tahun", src: overlayAkhirTahun, file: "ggs-overlay-teks-promo-akhir-tahun.png", width: 1431, height: 612, overlay: true, alt: "Teks overlay video berlatar transparan untuk ditempel di pinggir kiri frame: tiga pita rata kiri, hitam bertulisan emas Masa akhir tahun caludi, merah muda bertulisan putih harus gaya bareng GGS, hitam bertulisan emas Promo 30%" },
 ];
 
 const GROUPS = [
