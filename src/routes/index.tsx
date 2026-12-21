@@ -55,7 +55,7 @@ import jamBuka from "@/assets/ggs-jam-buka-beauty-barber.png";
 import notaNail from "@/assets/ggs-beauty-nota-nail-art-a4.png";
 import formulirCustomer from "@/assets/ggs-beauty-formulir-customer-a4.png";
 import kalender2027 from "@/assets/ggs-beauty-kalender-2027.png";
-import overlayPijatan from "@/assets/ggs-overlay-teks-pijatan-barber.png";
+import overlayAkhirTahun from "@/assets/ggs-overlay-teks-promo-akhir-tahun.png";
 import reelsPijatan from "@/assets/ggs-reels-sampul-pijatan-barber.png";
 import { PakemCowok } from "@/components/pakem-cowok";
 import { siapkanUnduhan, unduh } from "@/lib/unduh";
@@ -163,7 +163,7 @@ const KALENDER: Poster[] = [
 ];
 
 const OVERLAY: Poster[] = [
-  { label: "Pijatan Barber", src: overlayPijatan, file: "ggs-overlay-teks-pijatan-barber.png", width: 1294, height: 450, overlay: true, alt: "Teks overlay video berlatar transparan: pita hitam bertulisan emas Nemu pijatan barber dan pita merah muda bertulisan putih seserius ini di Garut" },
+  { label: "Promo Akhir Tahun", src: overlayAkhirTahun, file: "ggs-overlay-teks-promo-akhir-tahun.png", width: 1469, height: 629, overlay: true, alt: "Teks overlay video berlatar transparan: pita hitam bertulisan emas Masa akhir tahun caludi, pita merah muda bertulisan putih harus gaya bareng GGS, dan pita hitam bertulisan emas Promo 30%" },
 ];
 
 const GROUPS = [
