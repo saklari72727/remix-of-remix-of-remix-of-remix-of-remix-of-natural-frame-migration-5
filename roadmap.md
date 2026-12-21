@@ -154,3 +154,4 @@
 - [x] Overlay video: teks diganti "Masa akhir tahun caludi, harus gaya bareng GGS Promo 30%" (tiga pita)
 - [x] Overlay video: bentuk diganti jadi pita rata menempel di pinggir kiri frame
 - [x] Feed Beauty Hair: dua slide foto penuh (curly cokelat highlight, curly hitam) dari foto owner dengan beauty light, di grup Cewek Terbaru
+- [x] Feed Beauty Hair: dua foto rambut curly disatukan dalam satu desain dengan tulisan "We are open" (setiap hari 09.00–21.00), menggantikan dua slide terpisah
