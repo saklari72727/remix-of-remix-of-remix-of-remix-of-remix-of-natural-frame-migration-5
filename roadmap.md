@@ -155,3 +155,4 @@
 - [x] Overlay video: bentuk diganti jadi pita rata menempel di pinggir kiri frame
 - [x] Feed Beauty Hair: dua slide foto penuh (curly cokelat highlight, curly hitam) dari foto owner dengan beauty light, di grup Cewek Terbaru
 - [x] Feed Beauty Hair: dua foto rambut curly disatukan dalam satu desain dengan tulisan "We are open" (setiap hari 09.00–21.00), menggantikan dua slide terpisah
+- [ ] Nail Art 1: ganti desain kukunya saja dengan desain dari foto baru (cokelat cat eye, ujung emas, mutiara), bentuk kuku dan pegangan tetap
