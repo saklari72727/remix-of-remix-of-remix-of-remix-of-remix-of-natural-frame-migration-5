@@ -153,3 +153,4 @@
 - [x] Sampul reels: header dinaikkan agar sama persis dengan desain feed 3:4 (seperti Story Nataru)
 - [x] Overlay video: teks diganti "Masa akhir tahun caludi, harus gaya bareng GGS Promo 30%" (tiga pita)
 - [x] Overlay video: bentuk diganti jadi pita rata menempel di pinggir kiri frame
+- [x] Feed Beauty Hair: dua slide foto penuh (curly cokelat highlight, curly hitam) dari foto owner dengan beauty light, di grup Cewek Terbaru
