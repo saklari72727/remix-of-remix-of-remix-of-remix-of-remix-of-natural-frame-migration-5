@@ -157,3 +157,4 @@
 - [x] Feed Beauty Hair: dua foto rambut curly disatukan dalam satu desain dengan tulisan "We are open" (setiap hari 09.00–21.00), menggantikan dua slide terpisah
 - [x] Nail Art 1: ganti desain kukunya saja dengan desain dari foto baru (cokelat cat eye, ujung emas, mutiara), bentuk kuku dan pegangan tetap; lalu diganti lagi ke desain nude ujung maroon polkadot, permata dan garis perak
 - [x] Nail Art 1: kuku di kartu jangan sama semua, model polkadot dari foto hanya satu contoh, kuku lain beda model senada
+- [x] Feed Beauty "Perkenalkan" dengan logo Ku Kuku dari owner (bingkai GGS Beauty, tulisan Nail Art by GGS Beauty sementara menunggu jawaban owner), di grup Cewek Terbaru
