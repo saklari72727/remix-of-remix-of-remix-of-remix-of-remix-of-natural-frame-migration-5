@@ -9,7 +9,7 @@ sys.argv = [sys.argv[0], os.path.dirname(OUTPUT) + '/nail-frame/']
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_nail_beauty.py')).read().split('# --- pages')[0])
 from PIL import ImageChops
 
-TITLE, SUBLINE = 'Perkenalkan', 'Nail Art by GGS Beauty'
+TITLE, SUBLINE = 'Perkenalkan', 'part of GGS Beauty'
 TITLE_Y, MARK_Y, MARK_H, PILL_Y = 670, 820, 1440, 2395
 
 img = Image.new('RGB', (W, H), PAPER)
